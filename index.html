@@ -455,6 +455,7 @@ summary+*{margin-top:1rem}
 details.stage summary{display:flex;flex-wrap:wrap;align-items:baseline;gap:.1rem .8rem}details.stage summary::before{content:"";flex:none;width:0;height:0;border:5px solid transparent;border-left:8px solid var(--ink);border-right:0;align-self:center;transition:transform .15s ease}details.stage[open] summary::before{transform:rotate(90deg)}details.stage summary::-webkit-details-marker{display:none}
 details.stage summary .quietly{font:400 .98rem/1.3 "Avenir Next","Segoe UI",system-ui,sans-serif;color:var(--quiet)}
 .band.short .bandin{grid-template-columns:auto minmax(0,1fr) auto}
+.door{display:flex;flex-wrap:wrap;gap:.6rem 1.2rem;align-items:center;margin:1.5rem 0 0}.door p{margin:0}
 main.wide>details.stage{max-width:none}.stage .st span{white-space:nowrap}
 @media(min-width:861px){.stage .probs{display:block;columns:2;column-gap:4rem}.stage .probs li{break-inside:avoid;margin:0 0 .5rem}.stage .st span{display:block;line-height:1.35;font-size:.95rem}}
 .phead .sub{color:var(--quiet);font-weight:400;font-size:.95rem}
@@ -780,6 +781,7 @@ function paintFoot() {
 const KIND = { topic: 'Lesson', set: 'Quick questions', design: 'Full design', build: 'Java build', mock: 'Mock interview', project: 'Real project' }, MINUTES = { topic: 60, set: 10, design: 45, build: 90, mock: 45 };
 const SHORT = { project: 'You code it', set: 'Questions', design: 'Full design', build: 'Java build', mock: 'Mock' };
 const kindOf = t => t.kind === 'topic' ? t.track === 'hld' ? 'Lesson, large systems' : 'Lesson, Java' : KIND[t.kind], minutes = t => t.minutes || MINUTES[t.kind];
+const DSA = '../dsa/';
 function home() {
   const next = nextItem(), back = due(), all = order(), n = all.filter(isDone).length, t = next && ITEMS[next], p = next && L(next);
   const card = (it, title, text, label, act, extra) => h('section', { cls: 'hero', style: `--c:${HUE[it.move]}` }, h('div', null, h('p', { cls: 'kind' }, extra), h('h2', null, rich(title)), P(text)), row(btn(label, act, 'act alt')));
@@ -787,6 +789,7 @@ function home() {
   const now = next && PATH.find(s => s.ids.includes(next)), stage = (s, name, when) => h('details', { cls: 'stage', open: s === now }, h('summary', null, name, h('span', { cls: 'quietly' }, `${when}${s.ids.filter(isDone).length} of ${s.ids.length} done`)), P(s.say), h('ul', { cls: 'probs' }, listed(s).map(line)));
   return [H1(n ? 'Carry on' : 'Learn system design'), back ? h('div', { cls: 'pair' }, card(ITEMS[back], `Do you still have it? ${ITEMS[back].name}`, 'One short review. You learned this a few days ago, and looking back now makes it stay.', 'Start the review', () => goTo(`#/r/${back}`), 'Review, 5 minutes'), t && card(t, t.title || t.name, t.hook, begun(p) ? 'Carry on' : 'Start', () => openItem(next), `${kindOf(t)}, about ${minutes(t)} minutes`))
       : t ? h('div', { cls: 'one' }, card(t, t.title || t.name, t.hook, begun(p) ? 'Carry on' : 'Start', () => openItem(next), `${kindOf(t)}, about ${minutes(t)} minutes`)) : P('You finished the whole path. Do the mock interviews again, with a real person if you can.'),
+    h('div', { cls: 'door' }, P('Your DSA lessons have their own page.'), h('a', { cls: 'act alt', href: DSA }, 'Open DSA')),
     PATH.filter(s => s.project).map(s => [H2(s.name), P(s.say), h('ul', { cls: 'probs solo' }, listed(s).map(id => line(id, 0, '{ }')))]),
     H2('The path'), P(`${n} of ${all.length} done. Go in this order, as much as fits your week.`),
     PATH.filter(s => !s.extra).map((s, i) => stage(s, `${i + 1}. ${s.name}`, '')), H2('Extra lessons'), P('Open one when it comes up in a job description, or when you are curious. They don\'t count towards the path.'), PATH.filter(s => s.extra && !s.project).map(s => stage(s, s.name, '')),
